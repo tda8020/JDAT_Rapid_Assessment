@@ -1876,6 +1876,24 @@
       line-height: 1.2;
       white-space: nowrap;
     }
+
+    /* スマホブラウザ特有の文字自動拡大（Text Size Adjust / Font Boosting）を防止 */
+    html, body, #a4-sheet {
+      -webkit-text-size-adjust: 100%;
+      -moz-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    .hint-note,
+    .title-bar div,
+    .t-cell > div:not(.textarea-wrap),
+    .col-item-label > div,
+    .col-check-body > div,
+    .col-eval-criteria > div,
+    .other-issues-box > div,
+    .footer-bar > div {
+      max-height: 999999px;
+    }
   </style>
 </head>
 <body>
