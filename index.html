@@ -96,6 +96,108 @@
       flex-shrink: 0;
     }
 
+    /* スマホ用 簡易メニューバー（PCでは非表示） */
+    .mobile-quick-bar {
+      display: none;
+    }
+
+    .mobile-brand {
+      font-size: 12px;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      letter-spacing: 0.2px;
+    }
+
+    .mobile-quick-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .btn-mobile-quick {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 8px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid #334155;
+      background-color: #1e293b;
+      color: #f8fafc;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .btn-mobile-quick.sheets {
+      border-color: #818cf8;
+      background-color: rgba(99, 102, 241, 0.22);
+      color: #e0e7ff;
+    }
+    .btn-mobile-quick.drawer {
+      border-color: #10b981;
+      background-color: rgba(16, 185, 129, 0.18);
+      color: #a7f3d0;
+    }
+    .btn-mobile-quick.pdf {
+      border-color: #e11d48;
+      background-color: #e11d48;
+      color: #ffffff;
+    }
+    .btn-mobile-quick.menu-toggle {
+      border-color: #38bdf8;
+      background-color: #0284c7;
+      color: #ffffff;
+    }
+
+    @media (max-width: 768px) {
+      .toolbar-inner {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 6px 10px;
+        min-height: 44px;
+        gap: 0;
+      }
+
+      .toolbar-left {
+        display: none;
+      }
+
+      .mobile-quick-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        width: 100%;
+      }
+
+      .toolbar-right {
+        display: none;
+        width: 100%;
+        flex-shrink: 1;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid #334155;
+        gap: 6px;
+      }
+
+      #toolbar.mobile-menu-open .toolbar-right {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      #toolbar.mobile-menu-open .toolbar-right > button,
+      #toolbar.mobile-menu-open .toolbar-right > .ink-color-group,
+      #toolbar.mobile-menu-open .toolbar-right > .zoom-group {
+        min-height: 32px;
+        max-width: 100%;
+      }
+    }
+
     /* 記入色セレクター */
     .ink-color-group {
       display: inline-flex;
@@ -1784,7 +1886,27 @@
         <span class="toolbar-title">災歯2-1 ラピッドアセスメントシート（入力チェック・優先度分析・オフライン完結）</span>
       </div>
 
-      <div class="toolbar-right">
+      <!-- スマホ幅（768px以下）で自動表示される簡易バー -->
+      <div class="mobile-quick-bar">
+        <span class="mobile-brand">災歯2-1</span>
+        <div class="mobile-quick-actions">
+          <button type="button" onclick="openSheetsDrawer()" class="btn-mobile-quick sheets" title="シート管理">
+            <span>シート</span>
+            <span id="mobile-sheet-count-badge" class="sheet-count-badge">0</span>
+          </button>
+          <button type="button" onclick="openStep4Drawer()" class="btn-mobile-quick drawer" title="データ管理・出力">
+            <span>出力</span>
+          </button>
+          <button type="button" onclick="handlePdfExportClick()" class="btn-mobile-quick pdf" title="PDF出力">
+            <span>PDF</span>
+          </button>
+          <button type="button" id="btn-mobile-menu-toggle" onclick="toggleMobileMenu()" class="btn-mobile-quick menu-toggle" aria-expanded="false" aria-controls="toolbar-right-panel">
+            ☰ メニュー
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar-right" id="toolbar-right-panel">
         <div class="ink-color-group" title="入力文字・チェック・丸囲みの色を変更">
           <span class="ink-label">記入色</span>
           <button type="button" class="ink-swatch active" data-ink="#000000" style="background-color: #000000;" onclick="setInkColor('#000000')" title="黒" aria-label="記入色を黒にする"></button>
@@ -3035,6 +3157,11 @@
         bd_c_unit: 'bd_c_label',
         bd_d_unit: 'bd_d_label'
       };
+      const s5ClearMap = {
+        q15: 'q16_num',
+        q17: 'q18_num',
+        q19: 'q20_num'
+      };
 
       document.querySelectorAll('[data-group]').forEach(el => {
         const selectSingle = () => {
@@ -3062,6 +3189,14 @@
               if (numInput) {
                 numInput.value = '';
                 fitField(numInput);
+              }
+            }
+            const s5ClearField = s5ClearMap[group];
+            if (s5ClearField && (el.dataset.val === 'b' || el.dataset.val === 'c')) {
+              const s5NumInput = document.querySelector(`[data-field="${s5ClearField}"]`);
+              if (s5NumInput) {
+                s5NumInput.value = '';
+                fitField(s5NumInput);
               }
             }
           }
@@ -3109,6 +3244,7 @@
     }
 
     function openStep4Drawer() {
+      closeMobileMenu();
       closeSheetsDrawer();
       closeHelpDrawer();
       closeStep5Drawer();
@@ -3119,6 +3255,24 @@
       if (backdrop) backdrop.classList.add('open');
     }
 
+    function toggleMobileMenu(forceState) {
+      const toolbar = document.getElementById('toolbar');
+      const btn = document.getElementById('btn-mobile-menu-toggle');
+      if (!toolbar) return;
+      const nextOpen = typeof forceState === 'boolean'
+        ? forceState
+        : !toolbar.classList.contains('mobile-menu-open');
+      toolbar.classList.toggle('mobile-menu-open', nextOpen);
+      if (btn) {
+        btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+        btn.textContent = nextOpen ? '✕ 閉じる' : '☰ メニュー';
+      }
+    }
+
+    function closeMobileMenu() {
+      toggleMobileMenu(false);
+    }
+
     function closeStep4Drawer() {
       const drawer = document.getElementById('step4-drawer');
       const backdrop = document.getElementById('step4-backdrop');
@@ -3127,6 +3281,7 @@
     }
 
     function openHelpDrawer() {
+      closeMobileMenu();
       closeStep4Drawer();
       closeSheetsDrawer();
       closeStep5Drawer();
@@ -3147,6 +3302,7 @@
        Step 5: 入力漏れ・整合性チェック＆支援優先度分析（完全オフライン）
        ========================================================= */
     function openStep5Drawer() {
+      closeMobileMenu();
       closeStep4Drawer();
       closeSheetsDrawer();
       closeHelpDrawer();
@@ -3428,6 +3584,7 @@
        印刷・テキスト選択可能PDF出力（完全オフライン・ベクター出力）
        ========================================================= */
     function handlePrintClick() {
+      closeMobileMenu();
       closeStep4Drawer();
       closeSheetsDrawer();
       closeHelpDrawer();
@@ -3487,7 +3644,7 @@
         executePdfExport();
         return;
       }
-
+      closeMobileMenu();
       closeStep4Drawer();
       closeSheetsDrawer();
       closeHelpDrawer();
@@ -3520,6 +3677,7 @@
        複数避難所 シート管理機能（完全オフライン・localStorage保存）
        ========================================================= */
     function openSheetsDrawer() {
+      closeMobileMenu();
       closeStep4Drawer();
       closeHelpDrawer();
       closeStep5Drawer();
@@ -3579,6 +3737,8 @@
     function updateSheetCountBadge() {
       const badge = document.getElementById('sheet-count-badge');
       if (badge) badge.textContent = String(savedSheets.length);
+      const mobileBadge = document.getElementById('mobile-sheet-count-badge');
+      if (mobileBadge) mobileBadge.textContent = String(savedSheets.length);
       const total = document.getElementById('saved-sheets-total');
       if (total) total.textContent = String(savedSheets.length);
       const exportAllBtn = document.getElementById('btn-export-all-csv');
@@ -4297,6 +4457,7 @@
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        closeMobileMenu();
         closeStep4Drawer();
         closeSheetsDrawer();
         closeHelpDrawer();
