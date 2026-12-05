@@ -207,11 +207,22 @@
 
       .mobile-quick-bar {
         display: flex;
-        flex-wrap: nowrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 6px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
         width: 100%;
+      }
+
+      .mobile-brand {
+        font-size: 12px;
+        line-height: 1.25;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .mobile-quick-actions {
+        width: 100%;
+        justify-content: space-between;
       }
 
       .toolbar-right {
@@ -248,9 +259,6 @@
     @media (max-width: 480px) {
       .toolbar-inner {
         padding: 6px 6px;
-      }
-      .mobile-brand {
-        display: none;
       }
       .mobile-quick-actions {
         width: 100%;
@@ -1969,7 +1977,7 @@
 
       <!-- スマホ幅（768px以下）で自動表示される1行簡易バー -->
       <div class="mobile-quick-bar" id="mobile-quick-bar">
-        <span class="mobile-brand" id="mobile-brand-label">災歯2-1</span>
+        <span class="mobile-brand" id="mobile-brand-label">災歯2-1 ラピッドアセスメントシート</span>
         <div class="mobile-quick-actions" id="mobile-quick-actions">
           <button type="button" onclick="fillSampleData()" class="btn-mobile-quick sample" title="サンプルデータを一括入力">
             <span>サンプル入力</span>
