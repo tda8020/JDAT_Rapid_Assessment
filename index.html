@@ -1523,13 +1523,16 @@
       user-select: text;
     }
 
-    /* 印刷時はスケール・背景・ツールバーを完全解除しA4原寸1枚に出力 */
+    /* 印刷時はスケール・背景・ツールバーを完全解除しA4縦1枚に厳密出力（スマホ印刷の強制余白にも対応） */
     @media print {
       html, body {
-        width: 210mm;
-        height: 297mm;
+        width: 793px !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
         background: #ffffff !important;
-        overflow: hidden !important;
+        overflow: visible !important;
       }
       #toolbar {
         display: none !important;
@@ -1543,37 +1546,112 @@
       #step5-drawer,
       #step5-backdrop,
       #pdf-guide-backdrop,
-      #toast-notice {
+      #toast-notice,
+      #text-measure-span {
         display: none !important;
       }
       #privacy-note {
         display: none !important;
       }
       #workspace {
+        width: 793px !important;
+        height: 1121px !important;
         padding: 0 !important;
-        margin: 0 !important;
+        margin: 0 auto !important;
         min-height: 0 !important;
         display: block !important;
-        overflow: visible !important;
+        overflow: hidden !important;
+        page-break-after: avoid !important;
+        page-break-inside: avoid !important;
+        break-after: avoid !important;
+        break-inside: avoid !important;
       }
       #sheet-scale-wrapper {
-        width: 794px !important;
-        height: 1123px !important;
-        margin: 0 !important;
+        position: relative !important;
+        width: 792px !important;
+        height: 1121px !important;
+        margin: 0 auto !important;
+        overflow: hidden !important;
+        page-break-after: avoid !important;
+        page-break-inside: avoid !important;
+        break-after: avoid !important;
+        break-inside: avoid !important;
       }
       #a4-sheet {
-        transform: none !important;
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        transform: scale(0.9974) !important;
+        transform-origin: top left !important;
         box-shadow: none !important;
-        width: 210mm !important;
-        height: 297mm !important;
-        min-width: 210mm !important;
-        min-height: 297mm !important;
-        max-width: 210mm !important;
-        max-height: 297mm !important;
-        padding: 7.4mm 9.5mm 6.3mm 9.5mm !important;
-        page-break-after: avoid;
-        page-break-inside: avoid;
-        break-inside: avoid;
+        width: 794px !important;
+        height: 1123px !important;
+        min-width: 794px !important;
+        min-height: 1123px !important;
+        max-width: 794px !important;
+        max-height: 1123px !important;
+        padding: 28px 36px 24px 36px !important;
+        margin: 0 !important;
+        page-break-after: avoid !important;
+        page-break-inside: avoid !important;
+        break-after: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      /* Androidスマホ・タブレット印刷時：OS標準余白やプリンター余白が入ってもA4縦1枚に収める */
+      body.mobile-device #workspace {
+        width: 793px !important;
+        height: 1045px !important;
+      }
+      body.mobile-device #sheet-scale-wrapper {
+        width: 739px !important;
+        height: 1045px !important;
+      }
+      body.mobile-device #a4-sheet {
+        transform: scale(0.93) !important;
+      }
+
+      /* iPhone / iPad (iOS WebKit) 印刷時：AirPrint強制マージン環境でも確実にA4縦1枚へ収める */
+      body.ios-device #workspace {
+        width: 794px !important;
+        height: 1011px !important;
+      }
+      body.ios-device #sheet-scale-wrapper {
+        width: 715px !important;
+        height: 1011px !important;
+      }
+      body.ios-device #a4-sheet {
+        transform: scale(0.90) !important;
+      }
+    }
+
+    @media print and (hover: none) and (pointer: coarse) {
+      #workspace {
+        width: 793px !important;
+        height: 1045px !important;
+      }
+      #sheet-scale-wrapper {
+        width: 739px !important;
+        height: 1045px !important;
+      }
+      #a4-sheet {
+        transform: scale(0.93) !important;
+      }
+    }
+
+    @supports (-webkit-touch-callout: none) {
+      @media print {
+        #workspace {
+          width: 794px !important;
+          height: 1011px !important;
+        }
+        #sheet-scale-wrapper {
+          width: 715px !important;
+          height: 1011px !important;
+        }
+        #a4-sheet {
+          transform: scale(0.90) !important;
+        }
       }
     }
 
@@ -3689,6 +3767,21 @@
     /* =========================================================
        印刷・PDF出力（テキスト選択可能PDF / 高精細画像形式PDF直接DL）
        ========================================================= */
+    function syncMobilePrintClasses() {
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isAndroid = /Android/i.test(ua);
+      const isCoarseMobile = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+      document.body.classList.toggle('ios-device', isIOS);
+      document.body.classList.toggle('mobile-device', isIOS || isAndroid || isCoarseMobile);
+    }
+
+    function blurActiveFieldForPrint() {
+      if (document.activeElement && typeof document.activeElement.blur === 'function' && document.activeElement !== document.body) {
+        document.activeElement.blur();
+      }
+    }
+
     function handlePrintClick() {
       closeMobileMenu();
       closeStep4Drawer();
@@ -3696,6 +3789,8 @@
       closeHelpDrawer();
       closeStep5Drawer();
       closePdfGuide();
+      blurActiveFieldForPrint();
+      syncMobilePrintClasses();
       fitAllFields();
       document.title = ORIGINAL_DOC_TITLE;
       window.print();
@@ -3725,6 +3820,8 @@
 
     function executeVectorPdfExport() {
       closePdfGuide();
+      blurActiveFieldForPrint();
+      syncMobilePrintClasses();
       fitAllFields();
 
       const pdfBaseName = buildExportFilename('pdf').replace(/\.pdf$/i, '');
@@ -3734,6 +3831,37 @@
       setTimeout(() => {
         window.print();
       }, 60);
+    }
+
+    /* 大容量バッファでもデッドロックしない安全なDeflate圧縮（タイムアウト保護付） */
+    async function deflateBytesSafe(data) {
+      if (typeof CompressionStream === 'undefined' || typeof Response === 'undefined') {
+        return null;
+      }
+
+      const compressTask = (async () => {
+        if (typeof Blob !== 'undefined' && Blob.prototype.stream) {
+          const stream = new Blob([data]).stream().pipeThrough(new CompressionStream('deflate'));
+          const buf = await new Response(stream).arrayBuffer();
+          return new Uint8Array(buf);
+        }
+        const cs = new CompressionStream('deflate');
+        const readPromise = new Response(cs.readable).arrayBuffer();
+        const writer = cs.writable.getWriter();
+        const CHUNK_SIZE = 65536;
+        for (let offset = 0; offset < data.length; offset += CHUNK_SIZE) {
+          await writer.write(data.subarray(offset, Math.min(offset + CHUNK_SIZE, data.length)));
+        }
+        await writer.close();
+        const buf = await readPromise;
+        return new Uint8Array(buf);
+      })();
+
+      const timeoutTask = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('Compression timeout')), 8000);
+      });
+
+      return Promise.race([compressTask, timeoutTask]);
     }
 
     /* Canvasを高精細PDFストリームへエンコード（FlateDecodeロスレス優先・非対応環境は高品質JPEG） */
@@ -3753,23 +3881,24 @@
             rgb[j++] = imgData[i + 2];
           }
 
-          const cs = new CompressionStream('deflate');
-          const writer = cs.writable.getWriter();
-          writer.write(rgb);
-          writer.close();
-          const compressedBuf = await new Response(cs.readable).arrayBuffer();
-          return {
-            bytes: new Uint8Array(compressedBuf),
-            filter: '/FlateDecode',
-            width,
-            height
-          };
+          const compressedBytes = await deflateBytesSafe(rgb);
+          if (compressedBytes && compressedBytes.length > 0) {
+            return {
+              bytes: compressedBytes,
+              filter: '/FlateDecode',
+              width,
+              height
+            };
+          }
         } catch (e) {
-          // CompressionStream失敗時は高品質JPEGへフォールバック
+          // メモリ制限またはCompressionStream失敗時は高品質JPEGへフォールバック
         }
       }
 
       const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.98);
+      if (!jpegDataUrl || !jpegDataUrl.startsWith('data:image/jpeg;base64,') || jpegDataUrl.length < 128) {
+        throw new Error('JPEG encode failed');
+      }
       const binStr = atob(jpegDataUrl.split(',')[1]);
       const bytes = new Uint8Array(binStr.length);
       for (let i = 0; i < binStr.length; i++) {
@@ -3896,8 +4025,8 @@
       });
     }
 
-    /* 指定スケール（4倍→3倍→2倍）でA4シートをSVG経由で高精細ラスタライズ */
-    function renderSheetToCanvas(scale) {
+    /* 方法A: SVG foreignObject経由での高精細ラスタライズ（data URI＋CDATA保護＋Taint検証付） */
+    function renderSheetViaSvg(scale) {
       return new Promise((resolve, reject) => {
         const sheet = document.getElementById('a4-sheet');
         if (!sheet) {
@@ -3913,7 +4042,6 @@
 
         bakeFormValuesForRaster(sheet, cloned);
 
-        // スタイルシートを収集（ガイド背景色を完全オフにする上書きルールを末尾へ追加）
         let styleCss = '';
         document.querySelectorAll('style').forEach(st => {
           styleCss += st.textContent + '\n';
@@ -3921,11 +4049,12 @@
         styleCss += `
           :root { --ink-color: ${currentInkColor} !important; }
           html, body { margin: 0 !important; padding: 0 !important; background: #ffffff !important; }
-          .sheet-input, .sheet-textarea, .textarea-wrap, .chk-toggle, .mark-opt, .mark-eval {
+          .sheet-input, .sheet-textarea, .textarea-wrap, .chk-toggle, .mark-opt, .mark-eval, .jump-highlight {
             background: transparent !important;
             box-shadow: none !important;
           }
         `;
+        const safeCdataCss = styleCss.replace(/\]\]>/g, ']]]]><![CDATA[>');
 
         const outW = Math.round(BASE_WIDTH * scale);
         const outH = Math.round(BASE_HEIGHT * scale);
@@ -3937,42 +4066,340 @@
           `<svg xmlns="http://www.w3.org/2000/svg" width="${outW}" height="${outH}">` +
           `<foreignObject x="0" y="0" width="${outW}" height="${outH}">` +
           `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${outW}px;height:${outH}px;overflow:hidden;background:#ffffff;--ink-color:${currentInkColor};">` +
-          `<style>${styleCss}</style>` +
+          `<style><![CDATA[${safeCdataCss}]]></style>` +
           serializedSheet +
           `</div>` +
           `</foreignObject>` +
           `</svg>`;
 
-        const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
-        const url = URL.createObjectURL(svgBlob);
+        // blob: URLではなく data: URI を使用し、iframeやローカル環境でのCanvas汚染を防止
+        const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
         const img = new Image();
+        let settled = false;
+
+        const timer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            reject(new Error('SVG load timeout'));
+          }
+        }, 6000);
 
         img.onload = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
           try {
             const canvas = document.createElement('canvas');
             canvas.width = outW;
             canvas.height = outH;
-            const ctx = canvas.getContext('2d');
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
             if (!ctx) throw new Error('Canvas 2D context unavailable');
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, outW, outH);
             ctx.imageSmoothingEnabled = false;
             ctx.drawImage(img, 0, 0, outW, outH);
-            URL.revokeObjectURL(url);
+            // Safari/iOS等でforeignObjectによるCanvas汚染が発生していないか即時検証
+            ctx.getImageData(0, 0, 1, 1);
             resolve(canvas);
           } catch (err) {
-            URL.revokeObjectURL(url);
             reject(err);
           }
         };
 
         img.onerror = (err) => {
-          URL.revokeObjectURL(url);
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
           reject(err || new Error('SVG image load error'));
         };
 
-        img.src = url;
+        img.src = dataUrl;
       });
+    }
+
+    /* 方法B: iOS/Safari・制限環境用の純粋Canvas 2D直接描画エンジン（Canvas汚染ゼロ・100%オフライン動作） */
+    function renderSheetDirectToCanvas(scale) {
+      const sheet = document.getElementById('a4-sheet');
+      if (!sheet) throw new Error('Sheet not found');
+
+      const sheetRect = sheet.getBoundingClientRect();
+      const sx = (sheetRect.width > 0) ? (sheetRect.width / BASE_WIDTH) : (currentScale || 1);
+      const sy = (sheetRect.height > 0) ? (sheetRect.height / BASE_HEIGHT) : (currentScale || 1);
+
+      const outW = Math.round(BASE_WIDTH * scale);
+      const outH = Math.round(BASE_HEIGHT * scale);
+      const canvas = document.createElement('canvas');
+      canvas.width = outW;
+      canvas.height = outH;
+
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) throw new Error('Canvas 2D context unavailable');
+
+      ctx.save();
+      ctx.scale(scale, scale);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, BASE_WIDTH, BASE_HEIGHT);
+
+      const toLocal = (r) => ({
+        x: (r.left - sheetRect.left) / sx,
+        y: (r.top - sheetRect.top) / sy,
+        w: r.width / sx,
+        h: r.height / sy
+      });
+
+      // 1. 各セルの背景色・罫線を描画（ガイド背景色は除外）
+      const skipBgSelector = '.sheet-input, .sheet-textarea, .textarea-wrap, .chk-toggle, .mark-opt, .mark-eval, .jump-highlight';
+      const allEls = [sheet, ...sheet.querySelectorAll('*')];
+      for (const el of allEls) {
+        if (el.tagName === 'svg' || el.tagName === 'SVG' || el.closest('svg')) continue;
+        const cs = window.getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+        const r = toLocal(el.getBoundingClientRect());
+        if (r.w <= 0 || r.h <= 0) continue;
+
+        if (el !== sheet && !el.matches(skipBgSelector)) {
+          const bg = cs.backgroundColor;
+          if (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') {
+            ctx.fillStyle = bg;
+            ctx.fillRect(r.x, r.y, r.w, r.h);
+          }
+        }
+
+        const bt = parseFloat(cs.borderTopWidth) || 0;
+        if (bt > 0 && cs.borderTopStyle !== 'none') {
+          ctx.strokeStyle = cs.borderTopColor;
+          ctx.lineWidth = bt;
+          ctx.beginPath();
+          ctx.moveTo(r.x, r.y + bt / 2);
+          ctx.lineTo(r.x + r.w, r.y + bt / 2);
+          ctx.stroke();
+        }
+        const bb = parseFloat(cs.borderBottomWidth) || 0;
+        if (bb > 0 && cs.borderBottomStyle !== 'none') {
+          ctx.strokeStyle = cs.borderBottomColor;
+          ctx.lineWidth = bb;
+          ctx.beginPath();
+          ctx.moveTo(r.x, r.y + r.h - bb / 2);
+          ctx.lineTo(r.x + r.w, r.y + r.h - bb / 2);
+          ctx.stroke();
+        }
+        const bl = parseFloat(cs.borderLeftWidth) || 0;
+        if (bl > 0 && cs.borderLeftStyle !== 'none') {
+          ctx.strokeStyle = cs.borderLeftColor;
+          ctx.lineWidth = bl;
+          ctx.beginPath();
+          ctx.moveTo(r.x + bl / 2, r.y);
+          ctx.lineTo(r.x + bl / 2, r.y + r.h);
+          ctx.stroke();
+        }
+        const br = parseFloat(cs.borderRightWidth) || 0;
+        if (br > 0 && cs.borderRightStyle !== 'none') {
+          ctx.strokeStyle = cs.borderRightColor;
+          ctx.lineWidth = br;
+          ctx.beginPath();
+          ctx.moveTo(r.x + r.w - br / 2, r.y);
+          ctx.lineTo(r.x + r.w - br / 2, r.y + r.h);
+          ctx.stroke();
+        }
+      }
+
+      // 2. 中央スリットの緑矢印SVGをベクター描画
+      sheet.querySelectorAll('svg').forEach(svg => {
+        const r = toLocal(svg.getBoundingClientRect());
+        if (r.w <= 0 || r.h <= 0) return;
+        ctx.save();
+        ctx.translate(r.x, r.y);
+        ctx.scale(r.w / 22, r.h / 52);
+        ctx.beginPath();
+        ctx.moveTo(1, 13);
+        ctx.lineTo(11, 13);
+        ctx.lineTo(11, 2);
+        ctx.lineTo(21, 26);
+        ctx.lineTo(11, 50);
+        ctx.lineTo(11, 39);
+        ctx.lineTo(1, 39);
+        ctx.closePath();
+        ctx.fillStyle = '#b6d7a8';
+        ctx.fill();
+        ctx.strokeStyle = '#548235';
+        ctx.lineWidth = 1.3;
+        ctx.lineJoin = 'miter';
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 3. 印字テキストと下線を実測座標通りに描画
+      const range = document.createRange();
+      const walker = document.createTreeWalker(sheet, NodeFilter.SHOW_TEXT, null);
+      let tNode;
+      while ((tNode = walker.nextNode())) {
+        const parent = tNode.parentElement;
+        if (!parent) continue;
+        const tag = parent.tagName;
+        if (tag === 'TEXTAREA' || tag === 'SCRIPT' || tag === 'STYLE' || parent.closest('svg')) continue;
+        const text = tNode.nodeValue || '';
+        if (!/\S/.test(text)) continue;
+
+        const cs = window.getComputedStyle(parent);
+        if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+        ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        ctx.fillStyle = cs.color || '#000000';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+
+        for (let i = 0; i < text.length; ) {
+          const cp = text.codePointAt(i);
+          const step = cp > 0xFFFF ? 2 : 1;
+          const ch = text.slice(i, i + step);
+          if (!/\s/.test(ch)) {
+            range.setStart(tNode, i);
+            range.setEnd(tNode, i + step);
+            const cr = toLocal(range.getBoundingClientRect());
+            if (cr.w > 0 && cr.h > 0) {
+              ctx.fillText(ch, cr.x, cr.y + cr.h / 2);
+            }
+          }
+          i += step;
+        }
+      }
+
+      sheet.querySelectorAll('.criteria-title').forEach(el => {
+        range.selectNodeContents(el);
+        const r = toLocal(range.getBoundingClientRect());
+        if (r.w > 0 && r.h > 0) {
+          ctx.strokeStyle = '#000000';
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(r.x, r.y + r.h - 1);
+          ctx.lineTo(r.x + r.w, r.y + r.h - 1);
+          ctx.stroke();
+        }
+      });
+
+      // 4. 入力テキスト（input / textarea）を描画
+      sheet.querySelectorAll('[data-field]').forEach(el => {
+        const val = el.value;
+        if (!val) return;
+        const cs = window.getComputedStyle(el);
+        const r = toLocal(el.getBoundingClientRect());
+        if (r.w <= 0 || r.h <= 0) return;
+
+        ctx.save();
+        ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        ctx.fillStyle = currentInkColor;
+        ctx.textBaseline = 'middle';
+
+        if (el.tagName === 'INPUT') {
+          ctx.beginPath();
+          ctx.rect(r.x, r.y, r.w, r.h);
+          ctx.clip();
+          if (cs.textAlign === 'center') {
+            ctx.textAlign = 'center';
+            ctx.fillText(val, r.x + r.w / 2, r.y + r.h / 2);
+          } else if (cs.textAlign === 'right' || cs.textAlign === 'end') {
+            ctx.textAlign = 'right';
+            ctx.fillText(val, r.x + r.w - 1, r.y + r.h / 2);
+          } else {
+            ctx.textAlign = 'left';
+            ctx.fillText(val, r.x + 1, r.y + r.h / 2);
+          }
+        } else if (el.tagName === 'TEXTAREA') {
+          const wrapEl = el.parentElement || el;
+          const wr = toLocal(wrapEl.getBoundingClientRect());
+          ctx.beginPath();
+          ctx.rect(wr.x, wr.y, wr.w, wr.h);
+          ctx.clip();
+          ctx.textAlign = 'left';
+          const fs = parseFloat(cs.fontSize) || 10;
+          const lh = parseFloat(cs.lineHeight) || (fs * 1.22);
+          const maxW = Math.max(4, r.w);
+          const wrappedLines = [];
+          val.split(/\r?\n/).forEach(para => {
+            if (!para) {
+              wrappedLines.push('');
+              return;
+            }
+            let cur = '';
+            for (const ch of para) {
+              const next = cur + ch;
+              if (cur && ctx.measureText(next).width > maxW) {
+                wrappedLines.push(cur);
+                cur = ch;
+              } else {
+                cur = next;
+              }
+            }
+            if (cur) wrappedLines.push(cur);
+          });
+          wrappedLines.forEach((line, idx) => {
+            ctx.fillText(line, r.x, r.y + idx * lh + lh / 2);
+          });
+        }
+        ctx.restore();
+      });
+
+      // 5. チェックマーク（✓）および選択肢・評価記号の丸囲みを描画
+      sheet.querySelectorAll('.chk-toggle.checked').forEach(el => {
+        const r = toLocal(el.getBoundingClientRect());
+        ctx.save();
+        ctx.font = '700 10.5px Meiryo, sans-serif';
+        ctx.fillStyle = currentInkColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('✓', r.x + r.w / 2, r.y + r.h / 2);
+        ctx.restore();
+      });
+
+      const strokeRoundedRect = (x, y, w, h, rad) => {
+        const rr = Math.min(rad, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.lineTo(x + w - rr, y);
+        ctx.arcTo(x + w, y, x + w, y + rr, rr);
+        ctx.lineTo(x + w, y + h - rr);
+        ctx.arcTo(x + w, y + h, x + w - rr, y + h, rr);
+        ctx.lineTo(x + rr, y + h);
+        ctx.arcTo(x, y + h, x, y + h - rr, rr);
+        ctx.lineTo(x, y + rr);
+        ctx.arcTo(x, y, x + rr, y, rr);
+        ctx.closePath();
+        ctx.stroke();
+      };
+
+      sheet.querySelectorAll('.mark-opt.selected').forEach(el => {
+        const r = toLocal(el.getBoundingClientRect());
+        ctx.save();
+        ctx.strokeStyle = currentInkColor;
+        ctx.lineWidth = 1.4;
+        const bx = r.x - 2.5;
+        const by = r.y - 1;
+        const bw = r.w + 5;
+        const bh = r.h + 2;
+        strokeRoundedRect(bx, by, bw, bh, Math.min(bw, bh) / 2);
+        ctx.restore();
+      });
+
+      sheet.querySelectorAll('.mark-eval.selected').forEach(el => {
+        const r = toLocal(el.getBoundingClientRect());
+        ctx.save();
+        ctx.strokeStyle = currentInkColor;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(r.x + r.w / 2, r.y + r.h / 2, 8, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      ctx.restore();
+      return canvas;
+    }
+
+    async function renderSheetToCanvas(scale) {
+      try {
+        return await renderSheetViaSvg(scale);
+      } catch (svgErr) {
+        return renderSheetDirectToCanvas(scale);
+      }
     }
 
     async function exportImagePdfDirect() {
@@ -3987,34 +4414,49 @@
       showToast('高精細PDFを生成しています...');
 
       try {
-        let canvas = null;
-        let usedScale = 4;
-        for (const tryScale of [4, 3, 2]) {
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') ||
+          (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+        const scaleCandidates = isMobile ? [3, 2, 1.5] : [4, 3, 2];
+
+        let encoded = null;
+        let usedScale = scaleCandidates[0];
+
+        for (const tryScale of scaleCandidates) {
+          let canvas = null;
           try {
             canvas = await renderSheetToCanvas(tryScale);
+            encoded = await encodeCanvasForPdf(canvas);
             usedScale = tryScale;
+            canvas.width = 1;
+            canvas.height = 1;
             break;
           } catch (e) {
-            canvas = null;
+            if (canvas) {
+              canvas.width = 1;
+              canvas.height = 1;
+            }
+            encoded = null;
           }
         }
 
-        if (!canvas) {
-          throw new Error('Canvas render failed');
+        if (!encoded) {
+          throw new Error('PDF encode failed');
         }
 
-        const encoded = await encodeCanvasForPdf(canvas);
         const pdfBlob = buildSinglePageImagePdf(encoded);
         const filename = buildExportFilename('pdf');
 
         const dlUrl = URL.createObjectURL(pdfBlob);
         const a = document.createElement('a');
+        a.style.display = 'none';
         a.href = dlUrl;
         a.download = filename;
         document.body.appendChild(a);
         a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(dlUrl), 2000);
+        setTimeout(() => {
+          if (a.parentNode) a.parentNode.removeChild(a);
+          URL.revokeObjectURL(dlUrl);
+        }, 60000);
 
         closePdfGuide();
         const dpiApprox = Math.round(96 * usedScale);
@@ -4825,6 +5267,7 @@
     });
 
     window.addEventListener('beforeprint', () => {
+      syncMobilePrintClasses();
       fitAllFields();
     });
 
@@ -4834,6 +5277,7 @@
 
     window.onload = function () {
       document.body.classList.toggle('show-guides', guidesEnabled);
+      syncMobilePrintClasses();
       loadInkColorPreference();
       initFieldMetrics();
       initInteractiveSheet();
