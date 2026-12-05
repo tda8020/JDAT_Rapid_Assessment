@@ -30,6 +30,23 @@
       font-family: 'Meiryo', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
       color: #000000;
       overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    /* スマホブラウザ特有の文字自動拡大（Font Boosting / Text Size Adjust）を防止 */
+    #a4-sheet {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    #a4-sheet .hint-note,
+    #a4-sheet .t-cell,
+    #a4-sheet .col-item-label,
+    #a4-sheet .col-note-label,
+    #a4-sheet .col-check-body,
+    #a4-sheet .col-eval-criteria,
+    #a4-sheet .footer-bar {
+      max-height: 999999px;
     }
 
     /* =========================================================
@@ -64,28 +81,12 @@
       min-width: 0;
     }
 
-    .badge-step {
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 700;
-      background-color: #34d399;
-      color: #020617;
-      flex-shrink: 0;
-    }
-
     .toolbar-title {
       font-size: 12px;
       color: #cbd5e1;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    @media (max-width: 768px) {
-      .toolbar-title {
-        display: none;
-      }
     }
 
     .toolbar-right {
@@ -102,27 +103,34 @@
     }
 
     .mobile-brand {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: #f8fafc;
       white-space: nowrap;
       letter-spacing: 0.2px;
+      flex-shrink: 0;
     }
 
     .mobile-quick-actions {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: flex-end;
-      gap: 5px;
-      flex-shrink: 1;
+      gap: 4px;
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .mobile-quick-actions::-webkit-scrollbar {
+      display: none;
     }
 
     .btn-mobile-quick {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       padding: 5px 7px;
       border-radius: 4px;
       font-size: 11px;
@@ -132,6 +140,7 @@
       color: #f8fafc;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
       font-family: inherit;
     }
     .btn-mobile-quick.sample {
@@ -142,7 +151,7 @@
     .btn-mobile-quick.clear {
       border-color: #475569;
       background-color: #1e293b;
-      color: #cbd5e1;
+      color: #e2e8f0;
     }
     .btn-mobile-quick.drawer {
       border-color: #10b981;
@@ -160,11 +169,34 @@
       color: #ffffff;
     }
 
+    .mobile-clear-confirm {
+      display: none;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      background-color: #450a0a;
+      border: 1px solid #dc2626;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      color: #fecaca;
+      white-space: nowrap;
+    }
+    .mobile-clear-confirm.show {
+      display: flex;
+    }
+
     @media (max-width: 768px) {
+      .toolbar-title {
+        display: none;
+      }
+
       .toolbar-inner {
         flex-direction: column;
         align-items: stretch;
-        padding: 6px 10px;
+        padding: 6px 8px;
         min-height: 44px;
         gap: 0;
       }
@@ -175,17 +207,11 @@
 
       .mobile-quick-bar {
         display: flex;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         align-items: center;
         justify-content: space-between;
         gap: 6px;
         width: 100%;
-      }
-
-      .toolbar-right #btn-sample,
-      .toolbar-right #btn-clear-trigger,
-      .toolbar-right #clear-confirm-box {
-        display: none !important;
       }
 
       .toolbar-right {
@@ -204,11 +230,46 @@
         align-items: center;
       }
 
+      /* スマホ時は常時表示バーへ移動したサンプル入力・クリアをメニュー内から隠す */
+      #btn-sample,
+      #btn-clear-trigger,
+      #clear-confirm-box {
+        display: none !important;
+      }
+
       #toolbar.mobile-menu-open .toolbar-right > button,
       #toolbar.mobile-menu-open .toolbar-right > .ink-color-group,
       #toolbar.mobile-menu-open .toolbar-right > .zoom-group {
         min-height: 32px;
         max-width: 100%;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .toolbar-inner {
+        padding: 6px 6px;
+      }
+      .mobile-brand {
+        display: none;
+      }
+      .mobile-quick-actions {
+        width: 100%;
+        justify-content: space-between;
+        gap: 4px;
+      }
+      .btn-mobile-quick {
+        flex: 1 1 auto;
+        padding: 5px 4px;
+        font-size: 10.5px;
+        letter-spacing: -0.2px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .btn-mobile-quick {
+        padding: 5px 2px;
+        font-size: 9.8px;
+        letter-spacing: -0.4px;
       }
     }
 
@@ -373,7 +434,7 @@
       background-color: #f43f5e;
     }
 
-    /* PDF出力案内モーダル（非印刷） */
+    /* PDF出力選択モーダル（非印刷） */
     #pdf-guide-backdrop {
       position: fixed;
       inset: 0;
@@ -388,32 +449,75 @@
       display: flex;
     }
     .pdf-guide-modal {
-      width: 440px;
-      max-width: 94vw;
+      width: 470px;
+      max-width: 95vw;
+      max-height: 92vh;
+      overflow-y: auto;
       background-color: #0f172a;
       color: #e2e8f0;
       border: 1px solid #334155;
       border-radius: 8px;
       box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
-      overflow: hidden;
     }
     .pdf-guide-body {
       padding: 14px 16px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
       font-size: 12px;
-      line-height: 1.55;
+      line-height: 1.5;
     }
-    .pdf-guide-box {
+    .pdf-option-card {
       background-color: #1e293b;
       border: 1px solid #334155;
       border-radius: 6px;
-      padding: 10px 12px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      font-size: 11.5px;
+      gap: 8px;
+    }
+    .pdf-option-card.primary-card {
+      border-color: #38bdf8;
+    }
+    .pdf-option-card.direct-card {
+      border-color: #10b981;
+    }
+    .pdf-option-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .pdf-option-badge {
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pdf-option-badge.sky {
+      background-color: rgba(56, 189, 248, 0.22);
+      color: #7dd3fc;
+      border: 1px solid #0284c7;
+    }
+    .pdf-option-badge.emerald {
+      background-color: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      border: 1px solid #059669;
+    }
+    .pdf-guide-steps {
+      font-size: 11px;
+      color: #cbd5e1;
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }
     .pdf-guide-filename {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -422,20 +526,11 @@
       background-color: #020617;
       border: 1px solid #334155;
       border-radius: 4px;
-      padding: 4px 8px;
+      padding: 5px 8px;
       word-break: break-all;
     }
-    .pdf-guide-skip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11.5px;
-      color: #cbd5e1;
-      cursor: pointer;
-      user-select: none;
-    }
     .pdf-guide-footer {
-      padding: 10px 16px 14px;
+      padding: 8px 16px 14px;
       display: flex;
       justify-content: flex-end;
       gap: 8px;
@@ -536,7 +631,7 @@
     }
 
     /* =========================================================
-       Step 4 / Step 5: スライドパネル＆トースト通知（非印刷）
+       スライドパネル＆トースト通知（非印刷）
        ========================================================= */
     #step4-backdrop,
     #sheets-backdrop,
@@ -585,7 +680,7 @@
       transform: translateX(0);
     }
 
-    /* Step 5: 入力チェック・支援優先度パネル専用スタイル */
+    /* 入力チェック・支援優先度パネル専用スタイル */
     .priority-banner {
       border-radius: 6px;
       padding: 10px 12px;
@@ -772,34 +867,6 @@
       font-size: 11px;
       line-height: 1.5;
       color: #cbd5e1;
-    }
-    #step4-backdrop.open,
-    #sheets-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    #step4-drawer,
-    #sheets-drawer {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 100;
-      width: 420px;
-      max-width: 94vw;
-      background-color: #0f172a;
-      color: #e2e8f0;
-      border-left: 1px solid #334155;
-      box-shadow: -8px 0 28px rgba(0, 0, 0, 0.45);
-      display: flex;
-      flex-direction: column;
-      transform: translateX(100%);
-      transition: transform 0.22s ease;
-    }
-    #step4-drawer.open,
-    #sheets-drawer.open {
-      transform: translateX(0);
     }
 
     /* シート管理パネル専用スタイル */
@@ -1890,24 +1957,6 @@
       line-height: 1.2;
       white-space: nowrap;
     }
-
-    /* スマホブラウザ特有の文字自動拡大（Text Size Adjust / Font Boosting）を防止 */
-    html, body, #a4-sheet {
-      -webkit-text-size-adjust: 100%;
-      -moz-text-size-adjust: 100%;
-      text-size-adjust: 100%;
-    }
-
-    .hint-note,
-    .title-bar div,
-    .t-cell > div:not(.textarea-wrap),
-    .col-item-label > div,
-    .col-check-body > div,
-    .col-eval-criteria > div,
-    .other-issues-box > div,
-    .footer-bar > div {
-      max-height: 999999px;
-    }
   </style>
 </head>
 <body>
@@ -1918,21 +1967,16 @@
         <span class="toolbar-title">災歯2-1 ラピッドアセスメントシート（入力チェック・優先度分析・オフライン完結）</span>
       </div>
 
-      <!-- スマホ幅（768px以下）で自動表示される簡易バー -->
-      <div class="mobile-quick-bar">
-        <span class="mobile-brand">災歯2-1</span>
-        <div class="mobile-quick-actions">
-          <button type="button" onclick="fillSampleData()" class="btn-mobile-quick sample" title="テスト用のサンプルデータを一括入力">
+      <!-- スマホ幅（768px以下）で自動表示される1行簡易バー -->
+      <div class="mobile-quick-bar" id="mobile-quick-bar">
+        <span class="mobile-brand" id="mobile-brand-label">災歯2-1</span>
+        <div class="mobile-quick-actions" id="mobile-quick-actions">
+          <button type="button" onclick="fillSampleData()" class="btn-mobile-quick sample" title="サンプルデータを一括入力">
             <span>サンプル入力</span>
           </button>
-          <button type="button" id="btn-mobile-clear-trigger" onclick="showClearConfirm(true)" class="btn-mobile-quick clear" title="すべての入力を消去">
+          <button type="button" onclick="showMobileClearConfirm(true)" class="btn-mobile-quick clear" title="すべての入力を消去">
             <span>クリア</span>
           </button>
-          <div id="mobile-clear-confirm-box" class="confirm-inline">
-            <span>消去？</span>
-            <button type="button" onclick="clearAllFields()" class="btn-confirm-yes">消去</button>
-            <button type="button" onclick="showClearConfirm(false)" class="btn-confirm-no">戻す</button>
-          </div>
           <button type="button" onclick="openStep4Drawer()" class="btn-mobile-quick drawer" title="データ管理・出力">
             <span>出力</span>
           </button>
@@ -1942,6 +1986,13 @@
           <button type="button" id="btn-mobile-menu-toggle" onclick="toggleMobileMenu()" class="btn-mobile-quick menu-toggle" aria-expanded="false" aria-controls="toolbar-right-panel">
             ☰ メニュー
           </button>
+        </div>
+        <div id="mobile-clear-confirm-box" class="mobile-clear-confirm">
+          <span>すべて消去しますか？</span>
+          <div style="display: flex; gap: 5px; flex-shrink: 0;">
+            <button type="button" onclick="clearAllFields()" class="btn-confirm-yes">消去</button>
+            <button type="button" onclick="showMobileClearConfirm(false)" class="btn-confirm-no">戻す</button>
+          </div>
         </div>
       </div>
 
@@ -2001,7 +2052,7 @@
           <span>印刷</span>
         </button>
 
-        <button type="button" onclick="handlePdfExportClick()" class="btn-pdf" title="文字選択可能なPDFとして保存（ブラウザ標準PDF出力）">
+        <button type="button" onclick="handlePdfExportClick()" class="btn-pdf" title="PDF出力方法を選択（テキスト選択可能PDF / 高精細画像PDF直接ダウンロード）">
           <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
           </svg>
@@ -2529,7 +2580,7 @@
     ※ 入力した内容が外部サーバーやインターネット上に送信される仕組みは一切ないため、通信経路から情報が漏れることはありません。（入力データはご利用の端末のブラウザ内にのみ保存されます）
   </footer>
 
-  <!-- Step 4: データ管理・出力スライドパネル（印刷時は完全非表示） -->
+  <!-- データ管理・出力スライドパネル（印刷時は完全非表示） -->
   <div id="step4-backdrop" onclick="closeStep4Drawer()" aria-hidden="true"></div>
   <aside id="step4-drawer" role="dialog" aria-modal="true" aria-label="データ管理・出力パネル">
     <div class="drawer-header">
@@ -2538,7 +2589,6 @@
     </div>
 
     <div class="drawer-body">
-      <!-- 1. 入力補助 -->
       <section class="drawer-section">
         <div class="drawer-sec-title">1. 入力補助</div>
         <div class="drawer-sec-desc">端末の現在日時（年月日・曜日・AM/PM・時分）を評価日時欄へ一括入力します。「〇月〇日現在」が空欄の場合はあわせて補完します。</div>
@@ -2547,7 +2597,6 @@
         </div>
       </section>
 
-      <!-- 2. バックアップ・引き継ぎ（JSON） -->
       <section class="drawer-section">
         <div class="drawer-sec-title">2. バックアップ・引き継ぎ（JSON）</div>
         <div class="drawer-sec-desc">入力内容を端末内にJSONファイルとして保存し、別端末や後日あらためて復元できます（外部通信なし）。</div>
@@ -2558,7 +2607,6 @@
         <input type="file" id="json-file-input" accept=".json,application/json" style="display: none;" onchange="handleJsonFileChange(event)">
       </section>
 
-      <!-- 3. 集計用エクスポート（CSV） -->
       <section class="drawer-section">
         <div class="drawer-sec-title">3. 集計用エクスポート（CSV）</div>
         <div class="drawer-sec-desc">基本情報・避難者内訳・Q1〜Q20・各セクション評価（◎〜－）・特記事項をExcelで文字化けせず開けるUTF-8（BOM付）CSVで出力します。</div>
@@ -2567,7 +2615,6 @@
         </div>
       </section>
 
-      <!-- 4. 報告用テキスト要約 -->
       <section class="drawer-section">
         <div class="drawer-sec-title">4. 報告用テキスト要約</div>
         <div class="drawer-sec-desc">本部報告やメール・連絡ツールへ貼り付けられる構造化テキストを自動生成します。</div>
@@ -2590,7 +2637,6 @@
     </div>
 
     <div class="drawer-body">
-      <!-- 1. 現在編集中のシート -->
       <section class="drawer-section">
         <div class="drawer-sec-title">1. 現在編集中のシート</div>
         <div id="current-sheet-status" class="current-sheet-box"></div>
@@ -2608,7 +2654,6 @@
         </div>
       </section>
 
-      <!-- 2. 保存済み避難所シート一覧 -->
       <section class="drawer-section">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
           <div class="drawer-sec-title">2. 保存済み避難所シート一覧（<span id="saved-sheets-total">0</span>件）</div>
@@ -2688,7 +2733,7 @@
           </div>
           <div class="help-item">
             <div class="help-item-title"><span class="help-tag" style="background-color: #e11d48; color: #ffffff;">PDF出力</span></div>
-            <div class="help-item-desc">避難所名・日付入りのファイル名を自動設定し、画像化されない「文字の選択・コピー・検索が可能なPDF」として保存します（表示される画面で送信先に「PDFに保存」を選択してください）。</div>
+            <div class="help-item-desc">「テキスト選択可能なPDF（ブラウザ標準PDF保存）」と「高精細・画像形式PDFの直接ダウンロード（ワンクリック保存）」の2つの方法から選べます。</div>
           </div>
         </div>
       </section>
@@ -2700,40 +2745,52 @@
     </div>
   </aside>
 
-  <!-- テキスト選択可能PDF出力 案内モーダル（印刷時は完全非表示） -->
+  <!-- PDF出力方法選択モーダル（印刷時は完全非表示） -->
   <div id="pdf-guide-backdrop" onclick="if(event.target===this) closePdfGuide()" aria-hidden="true">
     <div class="pdf-guide-modal" role="dialog" aria-modal="true" aria-labelledby="pdf-guide-title">
       <div class="drawer-header">
-        <div id="pdf-guide-title" class="drawer-title">PDF出力（テキスト選択可能・A4縦1枚）</div>
+        <div id="pdf-guide-title" class="drawer-title">PDF出力方法を選択（A4縦1枚）</div>
         <button type="button" class="drawer-close" onclick="closePdfGuide()" title="閉じる" aria-label="閉じる">×</button>
       </div>
       <div class="pdf-guide-body">
         <div>
-          画像化せず<strong>文字の選択・コピー・検索ができるPDF</strong>として保存するため、ブラウザ標準のPDF保存機能を使用します。
-        </div>
-        <div class="pdf-guide-box">
-          <div><strong>保存手順：</strong></div>
-          <div>1. 下の「PDF保存画面を開く」をクリック</div>
-          <div>2. 送信先（プリンター）で <strong>「PDFに保存」</strong> を選択</div>
-          <div>3. 「詳細設定」で <strong>背景のグラフィック：オン</strong> を確認して保存</div>
-        </div>
-        <div>
-          <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px;">自動設定されるファイル名候補：</div>
+          <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px;">保存ファイル名候補：</div>
           <div id="pdf-guide-filename" class="pdf-guide-filename"></div>
         </div>
-        <label class="pdf-guide-skip">
-          <input type="checkbox" id="pdf-skip-guide-chk">
-          <span>次回からはこの案内を表示せず直接PDF保存画面を開く</span>
-        </label>
+
+        <div class="pdf-option-card primary-card">
+          <div class="pdf-option-title">
+            <span>1. テキスト選択可能なPDFで保存</span>
+            <span class="pdf-option-badge sky">推奨・文字コピー可</span>
+          </div>
+          <div style="font-size: 11.5px; color: #cbd5e1;">
+            画像化せず、文字の選択・コピー・検索ができるベクターPDFとして保存します。
+          </div>
+          <div class="pdf-guide-steps">
+            <div>・下のボタンを押すとブラウザの印刷画面が開きます</div>
+            <div>・送信先で <strong>「PDFに保存」</strong>、詳細設定で <strong>背景のグラフィック：オン</strong> を選択してください</div>
+          </div>
+          <button type="button" class="d-btn primary" onclick="executeVectorPdfExport()">PDF保存画面を開く（テキスト選択可）</button>
+        </div>
+
+        <div class="pdf-option-card direct-card">
+          <div class="pdf-option-title">
+            <span>2. 高精細・画像形式PDFを直接ダウンロード</span>
+            <span class="pdf-option-badge emerald">ワンクリック保存</span>
+          </div>
+          <div style="font-size: 11.5px; color: #cbd5e1;">
+            印刷画面を開かず、A4シートを高精細（約384dpi相当・ロスレス圧縮）の画像PDFに変換して端末へ直接ダウンロードします（完全オフライン処理）。
+          </div>
+          <button type="button" id="btn-direct-img-pdf" class="d-btn emerald" onclick="exportImagePdfDirect()">高精細・画像形式PDFを直接ダウンロード</button>
+        </div>
       </div>
       <div class="pdf-guide-footer">
-        <button type="button" class="btn-sub" onclick="closePdfGuide()">キャンセル</button>
-        <button type="button" class="btn-pdf" onclick="confirmPdfExportFromGuide()">PDF保存画面を開く</button>
+        <button type="button" class="btn-sub" onclick="closePdfGuide()">閉じる</button>
       </div>
     </div>
   </div>
 
-  <!-- Step 5: 入力チェック・支援優先度分析スライドパネル（印刷時は完全非表示） -->
+  <!-- 入力チェック・支援優先度分析スライドパネル（印刷時は完全非表示） -->
   <div id="step5-backdrop" onclick="closeStep5Drawer()" aria-hidden="true"></div>
   <aside id="step5-drawer" role="dialog" aria-modal="true" aria-label="入力チェック・支援優先度パネル">
     <div class="drawer-header">
@@ -2746,7 +2803,7 @@
     </div>
   </aside>
 
-  <!-- Step 4: 軽量トースト通知 -->
+  <!-- 軽量トースト通知 -->
   <div id="toast-notice" role="status" aria-live="polite"></div>
 
   <script>
@@ -2756,7 +2813,6 @@
     const SAVED_SHEETS_KEY = 'saishi_2_1_saved_sheets_v1';
     const ACTIVE_SHEET_KEY = 'saishi_2_1_active_sheet_id_v1';
     const INK_COLOR_KEY = 'saishi_2_1_ink_color_v1';
-    const PDF_SKIP_GUIDE_KEY = 'saishi_2_1_skip_pdf_guide_v1';
     const MIN_FONT_SIZE = 4.0;
     const ORIGINAL_DOC_TITLE = document.title;
 
@@ -2768,6 +2824,7 @@
     let savedSheets = [];
     let activeSheetId = null;
     let pendingDeleteId = null;
+    let toastTimer = null;
 
     function applyInkColorUI(color) {
       const normalized = (color || '#000000').toLowerCase();
@@ -2857,7 +2914,7 @@
     }
 
     /* =========================================================
-       Step 3: 自動フォント縮小・上下中央揃え・状態保存
+       自動フォント縮小・上下中央揃え・状態保存
        ========================================================= */
     function getMeasureSpan() {
       if (!measureSpan) {
@@ -3121,11 +3178,15 @@
       const trigger = document.getElementById('btn-clear-trigger');
       if (box) box.classList.toggle('show', !!show);
       if (trigger) trigger.style.display = show ? 'none' : '';
+    }
 
-      const mBox = document.getElementById('mobile-clear-confirm-box');
-      const mTrigger = document.getElementById('btn-mobile-clear-trigger');
-      if (mBox) mBox.classList.toggle('show', !!show);
-      if (mTrigger) mTrigger.style.display = show ? 'none' : '';
+    function showMobileClearConfirm(show) {
+      const box = document.getElementById('mobile-clear-confirm-box');
+      const actions = document.getElementById('mobile-quick-actions');
+      const brand = document.getElementById('mobile-brand-label');
+      if (box) box.classList.toggle('show', !!show);
+      if (actions) actions.style.display = show ? 'none' : '';
+      if (brand) brand.style.display = show ? 'none' : '';
     }
 
     function clearAllFields() {
@@ -3155,6 +3216,8 @@
       persistActiveSheetId();
       renderSheetsDrawer();
       showClearConfirm(false);
+      showMobileClearConfirm(false);
+      showToast('すべての入力を消去しました');
     }
 
     function initInteractiveSheet() {
@@ -3271,10 +3334,8 @@
     }
 
     /* =========================================================
-       Step 4: データ管理・JSON/CSV/要約出力・現在日時入力（完全オフライン）
+       トースト通知・スライドパネル制御
        ========================================================= */
-    let toastTimer = null;
-
     function showToast(message, isError = false) {
       const el = document.getElementById('toast-notice');
       if (!el) return;
@@ -3285,18 +3346,6 @@
       toastTimer = setTimeout(() => {
         el.classList.remove('show');
       }, 2600);
-    }
-
-    function openStep4Drawer() {
-      closeMobileMenu();
-      closeSheetsDrawer();
-      closeHelpDrawer();
-      closeStep5Drawer();
-      refreshSummary(false);
-      const drawer = document.getElementById('step4-drawer');
-      const backdrop = document.getElementById('step4-backdrop');
-      if (drawer) drawer.classList.add('open');
-      if (backdrop) backdrop.classList.add('open');
     }
 
     function toggleMobileMenu(forceState) {
@@ -3315,6 +3364,18 @@
 
     function closeMobileMenu() {
       toggleMobileMenu(false);
+    }
+
+    function openStep4Drawer() {
+      closeMobileMenu();
+      closeSheetsDrawer();
+      closeHelpDrawer();
+      closeStep5Drawer();
+      refreshSummary(false);
+      const drawer = document.getElementById('step4-drawer');
+      const backdrop = document.getElementById('step4-backdrop');
+      if (drawer) drawer.classList.add('open');
+      if (backdrop) backdrop.classList.add('open');
     }
 
     function closeStep4Drawer() {
@@ -3343,7 +3404,7 @@
     }
 
     /* =========================================================
-       Step 5: 入力漏れ・整合性チェック＆支援優先度分析（完全オフライン）
+       入力漏れ・整合性チェック＆支援優先度分析（完全オフライン）
        ========================================================= */
     function openStep5Drawer() {
       closeMobileMenu();
@@ -3369,7 +3430,6 @@
       const g = (state && state.groups) || {};
       const issues = [];
 
-      // 1. 基本情報の必須チェック
       if (!(f.shelter_name || '').trim()) {
         issues.push({ level: 'error', text: '「避難所等の名称」が未入力です', selector: '[data-field="shelter_name"]' });
       }
@@ -3386,7 +3446,6 @@
         issues.push({ level: 'warn', text: '「記載者氏名」が未入力です', selector: '[data-field="author_name"]' });
       }
 
-      // 2. 各セクションの総合評価（◎〜－）チェック
       const evalSections = [
         { key: 'eval_s1', label: '（１）歯科保健医療の確保' },
         { key: 'eval_s2', label: '（２）口腔清掃等の環境' },
@@ -3409,7 +3468,6 @@
         }
       });
 
-      // 3. 整合性チェック（内訳数値と単位／Q15〜20の「ある」と人数）
       const bdPairs = [
         { num: 'bd_a_num', unit: 'bd_a_unit', label: '内訳a（乳幼児）' },
         { num: 'bd_b_num', unit: 'bd_b_unit', label: '内訳b（妊婦）' },
@@ -3436,7 +3494,6 @@
         }
       });
 
-      // 4. 不足環境・不足物品の自動抽出（c: やや足りない / d: 補充が必要）
       const supplyItems = [
         { q: 'q3', label: '歯磨き用の水' },
         { q: 'q4', label: '歯磨き等の場所' },
@@ -3454,7 +3511,6 @@
         else if (g[item.q] === 'c') warnSupplies.push(item.label);
       });
 
-      // 5. 要対応者数（痛み・義歯・食事）
       const parseNum = (v) => {
         const n = parseInt(String(v || '').replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/[^\d]/g, ''), 10);
         return isNaN(n) ? 0 : n;
@@ -3464,7 +3520,6 @@
       const eatCount = parseNum(f.q20_num);
       const symptomTotal = painCount + dentureCount + eatCount;
 
-      // 6. 支援優先度スコア・レベル判定
       const score = (crossCount * 30) + (triCount * 12) + (urgentSupplies.length * 4) + (symptomTotal > 0 ? 10 : 0);
       let level = 'none';
       let levelLabel = '評価未入力';
@@ -3550,7 +3605,6 @@
              ${res.warnSupplies.map(name => `<span class="supply-tag warn">【やや不足】${escapeHtml(name)}</span>`).join('')}
            </div>`;
 
-      // 保存済み複数避難所の優先度比較
       let compareHtml = '<div class="drawer-sec-desc">「シート管理」で複数避難所を保存すると、ここに支援優先度順の比較一覧が表示されます。</div>';
       if (savedSheets.length > 0) {
         const ranked = savedSheets.map(item => {
@@ -3625,7 +3679,7 @@
     }
 
     /* =========================================================
-       印刷・テキスト選択可能PDF出力（完全オフライン・ベクター出力）
+       印刷・PDF出力（テキスト選択可能PDF / 高精細画像形式PDF直接DL）
        ========================================================= */
     function handlePrintClick() {
       closeMobileMenu();
@@ -3639,20 +3693,21 @@
       window.print();
     }
 
-    function closePdfGuide() {
-      const backdrop = document.getElementById('pdf-guide-backdrop');
-      if (backdrop) backdrop.classList.remove('open');
-    }
-
-    function executePdfExport() {
+    function handlePdfExportClick() {
+      closeMobileMenu();
       closeStep4Drawer();
       closeSheetsDrawer();
       closeHelpDrawer();
       closeStep5Drawer();
-      closePdfGuide();
       fitAllFields();
-      document.title = ORIGINAL_DOC_TITLE;
-      window.print();
+
+      const nameEl = document.getElementById('pdf-guide-filename');
+      if (nameEl) {
+        nameEl.textContent = buildExportFilename('pdf');
+      }
+
+      const backdrop = document.getElementById('pdf-guide-backdrop');
+      if (backdrop) backdrop.classList.add('open');
     }
 
     function closePdfGuide() {
@@ -3660,10 +3715,7 @@
       if (backdrop) backdrop.classList.remove('open');
     }
 
-    function executePdfExport() {
-      closeStep4Drawer();
-      closeSheetsDrawer();
-      closeHelpDrawer();
+    function executeVectorPdfExport() {
       closePdfGuide();
       fitAllFields();
 
@@ -3676,45 +3728,297 @@
       }, 60);
     }
 
-    function handlePdfExportClick() {
-      let skipGuide = false;
-      try {
-        skipGuide = localStorage.getItem(PDF_SKIP_GUIDE_KEY) === '1';
-      } catch (e) {
-        skipGuide = false;
-      }
+    /* Canvasを高精細PDFストリームへエンコード（FlateDecodeロスレス優先・非対応環境は高品質JPEG） */
+    async function encodeCanvasForPdf(canvas) {
+      const width = canvas.width;
+      const height = canvas.height;
 
-      if (skipGuide) {
-        executePdfExport();
-        return;
-      }
-      closeMobileMenu();
-      closeStep4Drawer();
-      closeSheetsDrawer();
-      closeHelpDrawer();
-      closeStep5Drawer();
-
-      const nameEl = document.getElementById('pdf-guide-filename');
-      if (nameEl) {
-        nameEl.textContent = buildExportFilename('pdf');
-      }
-      const chk = document.getElementById('pdf-skip-guide-chk');
-      if (chk) chk.checked = false;
-
-      const backdrop = document.getElementById('pdf-guide-backdrop');
-      if (backdrop) backdrop.classList.add('open');
-    }
-
-    function confirmPdfExportFromGuide() {
-      const chk = document.getElementById('pdf-skip-guide-chk');
-      if (chk && chk.checked) {
+      if (typeof CompressionStream !== 'undefined') {
         try {
-          localStorage.setItem(PDF_SKIP_GUIDE_KEY, '1');
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          const imgData = ctx.getImageData(0, 0, width, height).data;
+          const rgb = new Uint8Array(width * height * 3);
+          let j = 0;
+          for (let i = 0; i < imgData.length; i += 4) {
+            rgb[j++] = imgData[i];
+            rgb[j++] = imgData[i + 1];
+            rgb[j++] = imgData[i + 2];
+          }
+
+          const cs = new CompressionStream('deflate');
+          const writer = cs.writable.getWriter();
+          writer.write(rgb);
+          writer.close();
+          const compressedBuf = await new Response(cs.readable).arrayBuffer();
+          return {
+            bytes: new Uint8Array(compressedBuf),
+            filter: '/FlateDecode',
+            width,
+            height
+          };
         } catch (e) {
-          // localStorage制限環境でも動作継続
+          // CompressionStream失敗時は高品質JPEGへフォールバック
         }
       }
-      executePdfExport();
+
+      const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.98);
+      const binStr = atob(jpegDataUrl.split(',')[1]);
+      const bytes = new Uint8Array(binStr.length);
+      for (let i = 0; i < binStr.length; i++) {
+        bytes[i] = binStr.charCodeAt(i);
+      }
+      return {
+        bytes,
+        filter: '/DCTDecode',
+        width,
+        height
+      };
+    }
+
+    /* 単一A4ページ（595.28pt × 841.89pt）のPDFバイナリを完全オフライン生成 */
+    function buildSinglePageImagePdf(encoded) {
+      const enc = new TextEncoder();
+      const chunks = [];
+      let offset = 0;
+      const xrefOffsets = [0];
+
+      const pushStr = (str) => {
+        const b = enc.encode(str);
+        chunks.push(b);
+        offset += b.length;
+      };
+      const pushBytes = (b) => {
+        chunks.push(b);
+        offset += b.length;
+      };
+
+      pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+
+      // 1: Catalog
+      xrefOffsets.push(offset);
+      pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+      // 2: Pages
+      xrefOffsets.push(offset);
+      pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+
+      // 3: Page (A4 portrait: 595.28 x 841.89 pt)
+      xrefOffsets.push(offset);
+      pushStr('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+
+      // 4: Image XObject
+      xrefOffsets.push(offset);
+      pushStr(
+        `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${encoded.width} /Height ${encoded.height} ` +
+        `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter ${encoded.filter} /Length ${encoded.bytes.length} >>\nstream\n`
+      );
+      pushBytes(encoded.bytes);
+      pushStr('\nendstream\nendobj\n');
+
+      // 5: Page Content Stream
+      const contentStream = 'q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';
+      const contentBytes = enc.encode(contentStream);
+      xrefOffsets.push(offset);
+      pushStr(`5 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n`);
+      pushBytes(contentBytes);
+      pushStr('endstream\nendobj\n');
+
+      // Cross-reference table
+      const xrefStart = offset;
+      pushStr(`xref\n0 ${xrefOffsets.length}\n`);
+      pushStr('0000000000 65535 f \n');
+      for (let i = 1; i < xrefOffsets.length; i++) {
+        pushStr(String(xrefOffsets[i]).padStart(10, '0') + ' 00000 n \n');
+      }
+
+      pushStr(`trailer\n<< /Size ${xrefOffsets.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+      return new Blob(chunks, { type: 'application/pdf' });
+    }
+
+    /* クローン内の入力欄（input/textarea）をSVG描画でも100%確実に印字されるテキスト要素へ変換 */
+    function bakeFormValuesForRaster(originalRoot, clonedRoot) {
+      const origFields = originalRoot.querySelectorAll('[data-field]');
+      const cloneFields = clonedRoot.querySelectorAll('[data-field]');
+
+      origFields.forEach((origEl, idx) => {
+        const cloneEl = cloneFields[idx];
+        if (!cloneEl) return;
+
+        const cs = window.getComputedStyle(origEl);
+        const val = origEl.value || '';
+
+        if (origEl.tagName === 'INPUT') {
+          const span = document.createElement('span');
+          span.textContent = val;
+          span.style.cssText = cloneEl.style.cssText;
+          span.style.display = 'inline-flex';
+          span.style.alignItems = 'center';
+          span.style.justifyContent = cs.textAlign === 'center' ? 'center' : (cs.textAlign === 'right' ? 'flex-end' : 'flex-start');
+          span.style.color = currentInkColor;
+          span.style.fontFamily = cs.fontFamily;
+          span.style.fontSize = cs.fontSize;
+          span.style.lineHeight = cs.lineHeight;
+          span.style.background = 'transparent';
+          span.style.whiteSpace = 'pre';
+          span.style.overflow = 'hidden';
+          span.style.verticalAlign = 'baseline';
+          if (cloneEl.classList.contains('breakdown-num-space')) {
+            span.style.width = '52px';
+          } else if (cloneEl.classList.contains('s5-num-space')) {
+            span.style.width = '64px';
+          }
+          cloneEl.parentNode.replaceChild(span, cloneEl);
+        } else if (origEl.tagName === 'TEXTAREA') {
+          const div = document.createElement('div');
+          div.textContent = val;
+          div.style.cssText = cloneEl.style.cssText;
+          div.style.width = '100%';
+          div.style.color = currentInkColor;
+          div.style.fontFamily = cs.fontFamily;
+          div.style.fontSize = cs.fontSize;
+          div.style.lineHeight = cs.lineHeight;
+          div.style.background = 'transparent';
+          div.style.whiteSpace = 'pre-wrap';
+          div.style.overflowWrap = 'break-word';
+          div.style.wordBreak = 'break-word';
+          div.style.overflow = 'hidden';
+          cloneEl.parentNode.replaceChild(div, cloneEl);
+        }
+      });
+    }
+
+    /* 指定スケール（4倍→3倍→2倍）でA4シートをSVG経由で高精細ラスタライズ */
+    function renderSheetToCanvas(scale) {
+      return new Promise((resolve, reject) => {
+        const sheet = document.getElementById('a4-sheet');
+        if (!sheet) {
+          reject(new Error('Sheet not found'));
+          return;
+        }
+
+        const cloned = sheet.cloneNode(true);
+        cloned.style.transform = `scale(${scale})`;
+        cloned.style.transformOrigin = 'top left';
+        cloned.style.boxShadow = 'none';
+        cloned.style.margin = '0';
+
+        bakeFormValuesForRaster(sheet, cloned);
+
+        // スタイルシートを収集（ガイド背景色を完全オフにする上書きルールを末尾へ追加）
+        let styleCss = '';
+        document.querySelectorAll('style').forEach(st => {
+          styleCss += st.textContent + '\n';
+        });
+        styleCss += `
+          :root { --ink-color: ${currentInkColor} !important; }
+          html, body { margin: 0 !important; padding: 0 !important; background: #ffffff !important; }
+          .sheet-input, .sheet-textarea, .textarea-wrap, .chk-toggle, .mark-opt, .mark-eval {
+            background: transparent !important;
+            box-shadow: none !important;
+          }
+        `;
+
+        const outW = Math.round(BASE_WIDTH * scale);
+        const outH = Math.round(BASE_HEIGHT * scale);
+
+        const xhtmlSerializer = new XMLSerializer();
+        const serializedSheet = xhtmlSerializer.serializeToString(cloned);
+
+        const svgMarkup =
+          `<svg xmlns="http://www.w3.org/2000/svg" width="${outW}" height="${outH}">` +
+          `<foreignObject x="0" y="0" width="${outW}" height="${outH}">` +
+          `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${outW}px;height:${outH}px;overflow:hidden;background:#ffffff;--ink-color:${currentInkColor};">` +
+          `<style>${styleCss}</style>` +
+          serializedSheet +
+          `</div>` +
+          `</foreignObject>` +
+          `</svg>`;
+
+        const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        const img = new Image();
+
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = outW;
+            canvas.height = outH;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) throw new Error('Canvas 2D context unavailable');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, outW, outH);
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(img, 0, 0, outW, outH);
+            URL.revokeObjectURL(url);
+            resolve(canvas);
+          } catch (err) {
+            URL.revokeObjectURL(url);
+            reject(err);
+          }
+        };
+
+        img.onerror = (err) => {
+          URL.revokeObjectURL(url);
+          reject(err || new Error('SVG image load error'));
+        };
+
+        img.src = url;
+      });
+    }
+
+    async function exportImagePdfDirect() {
+      const btn = document.getElementById('btn-direct-img-pdf');
+      const originalLabel = btn ? btn.textContent : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '高精細PDFを生成中...';
+      }
+
+      fitAllFields();
+      showToast('高精細PDFを生成しています...');
+
+      try {
+        let canvas = null;
+        let usedScale = 4;
+        for (const tryScale of [4, 3, 2]) {
+          try {
+            canvas = await renderSheetToCanvas(tryScale);
+            usedScale = tryScale;
+            break;
+          } catch (e) {
+            canvas = null;
+          }
+        }
+
+        if (!canvas) {
+          throw new Error('Canvas render failed');
+        }
+
+        const encoded = await encodeCanvasForPdf(canvas);
+        const pdfBlob = buildSinglePageImagePdf(encoded);
+        const filename = buildExportFilename('pdf');
+
+        const dlUrl = URL.createObjectURL(pdfBlob);
+        const a = document.createElement('a');
+        a.href = dlUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(dlUrl), 2000);
+
+        closePdfGuide();
+        const dpiApprox = Math.round(96 * usedScale);
+        showToast(`高精細PDF（約${dpiApprox}dpi）をダウンロードしました`);
+      } catch (e) {
+        showToast('画像形式PDFの生成に失敗しました。テキスト選択可能PDFをお試しください。', true);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = originalLabel || '高精細・画像形式PDFを直接ダウンロード';
+        }
+      }
     }
 
     /* =========================================================
@@ -3781,8 +4085,6 @@
     function updateSheetCountBadge() {
       const badge = document.getElementById('sheet-count-badge');
       if (badge) badge.textContent = String(savedSheets.length);
-      const mobileBadge = document.getElementById('mobile-sheet-count-badge');
-      if (mobileBadge) mobileBadge.textContent = String(savedSheets.length);
       const total = document.getElementById('saved-sheets-total');
       if (total) total.textContent = String(savedSheets.length);
       const exportAllBtn = document.getElementById('btn-export-all-csv');
@@ -3821,7 +4123,6 @@
     function renderSheetsDrawer() {
       updateSheetCountBadge();
 
-      // 1. 現在編集中のシート表示
       const statusEl = document.getElementById('current-sheet-status');
       const overwriteBtn = document.getElementById('btn-overwrite-sheet');
       const activeSheet = activeSheetId ? savedSheets.find(s => s.id === activeSheetId) : null;
@@ -3849,7 +4150,6 @@
         overwriteBtn.disabled = !activeSheet;
       }
 
-      // 2. 保存済みシート一覧
       const listEl = document.getElementById('saved-sheets-list');
       if (!listEl) return;
 
@@ -4469,23 +4769,24 @@
       if (!ta) return;
       const text = ta.value || buildSummaryText();
 
-      const fallbackCopy = () => {
-        try {
-          ta.focus();
-          ta.select();
-          document.execCommand('copy');
+      try {
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        if (ok) {
           showToast('要約テキストをコピーしました');
-        } catch (e) {
-          showToast('コピーに失敗しました', true);
+          return;
         }
-      };
+      } catch (e) {
+        // 下のフォールバックへ進む
+      }
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text)
           .then(() => showToast('要約テキストをコピーしました'))
-          .catch(fallbackCopy);
+          .catch(() => showToast('コピーに失敗しました', true));
       } else {
-        fallbackCopy();
+        showToast('コピーに失敗しました', true);
       }
     }
 
